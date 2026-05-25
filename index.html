@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Twitch パネル エディタ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="var(--accent)" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4.3 0 1 3.3v17.4h5.8V24h3.3l3.3-3.3h4.9L24 14.7V0H4.3Zm17.5 13.6-3.3 3.3h-5.8l-3.3 3.3v-3.3H4.3V2.2h17.5v11.4Z"/>
+      <path d="M16.9 6.5h2.2v6.5h-2.2zM11 6.5h2.2v6.5H11z"/>
+    </svg>
+    <h1>Twitch パネル エディタ <span>created by はち</span></h1>
+  </div>
+  <button class="theme-btn" id="themeBtn" title="テーマ切り替え">
+    <svg id="themeIcon" viewBox="0 0 24 24" fill="currentColor"></svg>
+    <span id="themeLabel">ライト</span>
+  </button>
+</header>
+
+<main>
+  <!-- 編集パネル -->
+  <section class="card">
+    <h2>編集</h2>
+
+    <label for="imgUrl">パネル画像 <span class="hint">(任意・URL 入力 または ローカル画像)</span></label>
+    <div class="img-input-row">
+      <input type="text" id="imgUrl" placeholder="https://i.imgur.com/xxxxxxx.png">
+      <button type="button" class="upload-btn" id="uploadBtn">画像を選択</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+    <div class="upload-status" id="uploadStatus">
+      <span id="uploadName"></span>
+      <button type="button" id="uploadClear" title="解除">×</button>
+    </div>
+
+    <label for="title">タイトル <span class="hint">(任意・実機の上限は約36文字)</span></label>
+    <input type="text" id="title" placeholder="例: About Me / 配信スケジュール">
+
+    <label for="linkUrl">画像のリンク先 URL <span class="hint">(任意・画像クリックで開く)</span></label>
+    <input type="text" id="linkUrl" placeholder="https://...">
+
+    <label for="desc">説明文 (Markdown)</label>
+    <div class="toolbar" id="toolbar">
+      <button data-md="heading">見出し</button>
+      <button data-md="bold">太字</button>
+      <button data-md="italic">斜体</button>
+      <button data-md="bolditalic">太字斜体</button>
+      <button data-md="strike">取り消し線</button>
+      <button data-md="ul">リスト</button>
+      <button data-md="ol">番号リスト</button>
+      <button data-md="quote">引用</button>
+      <button data-md="link">リンク</button>
+      <button data-md="image">画像</button>
+      <button data-md="separator">区切り線</button>
+      <button data-palette="emoji">絵文字 ▾</button>
+      <button data-palette="symbol">記号 ▾</button>
+    </div>
+    <div class="palette" id="paletteEmoji"></div>
+    <div class="palette" id="paletteSymbol"></div>
+    <textarea id="desc" placeholder="**太字** や # 見出し、- リスト、&gt; 引用 などが使えます。&#10;URL はそのまま貼っても自動でリンクになります。"></textarea>
+    <div class="counter" id="counter">0 文字</div>
+
+    <div class="actions">
+      <button class="btn" id="copyBtn">説明文をコピー</button>
+      <button class="btn secondary" id="sampleBtn">サンプルを挿入</button>
+      <button class="btn secondary" id="clearBtn">クリア</button>
+    </div>
+
+    <div class="note">
+      <p class="note-head">テキストの装飾</p>
+      <p>
+        <code>**太字**</code> ／ <code>*斜体*</code> ／ <code>~~取り消し線~~</code><br>
+        太字と斜体は <code>**_文字_**</code> のように重ねがけもできます。
+      </p>
+
+      <p class="note-head">見出し（行のはじめに記入）</p>
+      <p>
+        <code>#&nbsp;見出し</code> から <code>######&nbsp;見出し</code> まで6段階。<br>
+        <code>#</code> が最も大きく、<code>######</code> が最も小さくなります。
+      </p>
+
+      <p class="note-head">リスト（行のはじめに記入）</p>
+      <p>
+        箇条書きは <code>-&nbsp;項目</code>（<code>+</code> や <code>*</code> でも可）。<br>
+        番号付きリストは <code>1.&nbsp;項目</code> のように書きます。
+      </p>
+
+      <p class="note-head">引用（行のはじめに記入）</p>
+      <p>
+        <code>&gt;&nbsp;引用文</code> で引用ブロックになります。<br>
+        <code>&gt;&gt;</code> ／ <code>&gt;&gt;&gt;</code> と重ねると多重引用になります。
+      </p>
+
+      <p class="note-head">リンク・画像・記号</p>
+      <p>
+        <code>[文字](URL)</code> ／ <code>![alt](URL)</code> ／ URL の自動リンクが使えます。<br>
+        絵文字や記号はただの「文字」なので、そのまま実機でも表示されます。
+      </p>
+
+      <p class="note-head">反映されないもの</p>
+      <p>
+        文字色やフォントの変更、表（テーブル）などは実機のパネルには反映されません。
+      </p>
+    </div>
+  </section>
+
+  <!-- プレビュー -->
+  <section class="card">
+    <h2>プレビュー (実機準拠)</h2>
+    <div class="preview-stage">
+      <div class="twitch-panel">
+        <a class="panel-img-wrap" id="pvImgWrap" target="_blank" rel="noopener" style="display:none;">
+          <img id="pvImg" alt="panel">
+        </a>
+        <div class="panel-body">
+          <p class="panel-title" id="pvTitle" style="display:none;"></p>
+          <div class="panel-desc" id="pvDesc"></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      プレビューはチャンネルページのパネル欄（横幅320px）を再現しています。
+      入力内容はこのブラウザに自動保存され、次回開いたときに復元されます。
+    </p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span class="made-by">制作: はち</span>
+  <span class="sep">|</span>
+  <a href="https://www.twitch.tv/hachigtx/about" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4.3 0 1 3.3v17.4h5.8V24h3.3l3.3-3.3h4.9L24 14.7V0H4.3Zm17.5 13.6-3.3 3.3h-5.8l-3.3 3.3v-3.3H4.3V2.2h17.5v11.4Zm-4.9-7.1h2.2v6.5h-2.2V6.5Zm-5.9 0h2.2v6.5H11V6.5Z"/>
+    </svg>
+    Twitch
+  </a>
+  <a href="https://x.com/hachixgtr" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18.9 1.2h3.7l-8 9.1L24 22.8h-7.4l-5.8-7.5-6.6 7.5H.5l8.5-9.7L0 1.2h7.6l5.2 6.9 6.1-6.9Zm-1.3 19.4h2L6.5 3.3H4.3L17.6 20.6Z"/>
+    </svg>
+    X
+  </a>
+  <p class="footer-disclaimer">
+    本ツールは非公式のファンメイドツールです。Twitch 公式および Twitch Interactive, Inc. とは一切関係ありません。
+  </p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
